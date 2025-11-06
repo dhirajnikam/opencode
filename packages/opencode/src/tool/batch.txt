@@ -1,0 +1,76 @@
+Execute multiple agents in parallel to handle concurrent tasks efficiently.
+
+Available agent types and the tools they have access to:
+{agents}
+
+When using the Batch tool, you must provide an array of tasks, where each task specifies:
+- description: A short (3-5 words) description
+- prompt: The detailed task for the agent to perform
+- subagent_type: Which specialized agent to use
+
+When to use the Batch tool:
+- When you have multiple independent tasks that can run concurrently
+- When you want to maximize performance by executing tasks in parallel
+- When tasks don't depend on each other's results
+- For example: analyzing multiple files simultaneously, running multiple searches, or executing multiple independent operations
+
+When NOT to use the Batch tool:
+- If tasks depend on each other's results (use sequential Task tool calls instead)
+- If you only have one task (use the Task tool instead)
+- If tasks need to share state or communicate with each other
+
+Usage notes:
+1. All tasks in a batch execute concurrently using Promise.all
+2. Each task runs in its own isolated session
+3. If any task fails, it won't prevent other tasks from completing
+4. Results are returned in the same order as the input tasks
+5. Each agent invocation is stateless - provide complete instructions in each prompt
+6. The batch tool itself cannot be nested (batch tasks cannot call batch)
+
+Performance benefits:
+- Significantly faster than sequential execution for independent tasks
+- Better resource utilization when waiting on I/O operations
+- Ideal for parallelizable workloads like code analysis, file processing, or research
+
+Example usage:
+
+<example>
+user: "Analyze the authentication system, database schema, and API endpoints in parallel"
+assistant: I'll use the Batch tool to analyze these three areas concurrently
+assistant: Uses the Batch tool with three tasks:
+[
+  {
+    description: "Analyze authentication",
+    prompt: "Examine the authentication system implementation. Review security practices, session management, and identify any vulnerabilities.",
+    subagent_type: "general"
+  },
+  {
+    description: "Analyze database schema",
+    prompt: "Review the database schema design. Check for proper indexing, normalization, and relationships.",
+    subagent_type: "general"
+  },
+  {
+    description: "Analyze API endpoints",
+    prompt: "Examine all API endpoints. Document their purposes, input/output formats, and error handling.",
+    subagent_type: "general"
+  }
+]
+</example>
+
+<example>
+user: "Search for TODO comments and FIXME comments across the codebase"
+assistant: I'll search for both types of comments in parallel
+assistant: Uses the Batch tool with two tasks:
+[
+  {
+    description: "Find TODO comments",
+    prompt: "Search the entire codebase for TODO comments. List all occurrences with file paths and line numbers.",
+    subagent_type: "general"
+  },
+  {
+    description: "Find FIXME comments",
+    prompt: "Search the entire codebase for FIXME comments. List all occurrences with file paths and line numbers.",
+    subagent_type: "general"
+  }
+]
+</example>

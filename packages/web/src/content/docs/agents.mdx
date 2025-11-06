@@ -96,6 +96,49 @@ A general-purpose agent for researching complex questions, searching for code, a
 
 ---
 
+## Parallel Execution
+
+OpenCode supports executing multiple subagents in parallel using the **batch** tool. This is useful when you have multiple independent tasks that can run concurrently, significantly improving performance.
+
+### When to Use Parallel Execution
+
+Use the **batch** tool when:
+- You have multiple independent tasks that don't depend on each other
+- Tasks can run concurrently (e.g., analyzing different files, running multiple searches)
+- You want to maximize performance and reduce total execution time
+
+Do NOT use parallel execution when:
+- Tasks depend on each other's results
+- Tasks need to share state or communicate
+- You only have one task (use the regular **task** tool instead)
+
+### How to Use
+
+The batch tool takes an array of tasks, where each task specifies:
+- `description`: A short (3-5 words) description
+- `prompt`: Detailed instructions for the agent
+- `subagent_type`: Which specialized agent to use
+
+### Example
+
+```txt frame="none"
+Please analyze the authentication system, database schema, and API endpoints in parallel
+```
+
+The agent will use the batch tool to execute all three analyses concurrently:
+- Each task runs in its own session
+- All tasks execute simultaneously using Promise.all
+- Results are collected and returned together
+- Execution time is roughly equal to the slowest task, not the sum of all tasks
+
+### Benefits
+
+- **Performance**: Significantly faster than sequential execution for independent tasks
+- **Efficiency**: Better resource utilization when waiting on I/O operations
+- **Scalability**: Ideal for parallelizable workloads like code analysis, file processing, or research
+
+---
+
 ## Configure
 
 You can customize the built-in agents or create your own through configuration. Agents can be configured in two ways:
